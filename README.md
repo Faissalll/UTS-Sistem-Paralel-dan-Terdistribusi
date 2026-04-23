@@ -54,14 +54,14 @@ Sistem ini mengimplementasikan **Pub-Sub Log Aggregator** yang menerima event da
 
 - **Docker & Docker Compose** (recommended)
   ```bash
-  docker --version  # >= 20.10
-  docker-compose --version  # >= 1.29
+  docker --version
+  docker-compose --version
   ```
 
 - **Rust** (if building locally)
   ```bash
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-  rustc --version  # >= 1.75
+  rustc --version
   cargo --version
   ```
 
@@ -198,59 +198,42 @@ curl -X POST http://localhost:8080/publish \
 ### Full Testing Workflow
 
 ```bash
-# 1. Clone & navigate
 git clone https://github.com/YOUR_REPO/uts-aggregator.git
 cd uts-aggregator
 
-# 2. Verify Rust installed
 rustc --version && cargo --version
 
-# 3. Run tests first
 cargo test --release
 
-# 4. Build Docker image (optional)
 docker build -t uts-aggregator .
 
-# 5. Start services
 docker-compose up --build
 
-# 6. Publisher test (in another terminal)
 cargo run --release --bin publisher -- \
   --url http://localhost:8080 \
   --total 5000 \
   --dup-ratio 0.2 \
   --batch-size 100
 
-# 7. Verify stats
 curl http://localhost:8080/stats | jq
 
-# 8. See logs
 docker-compose logs uts-aggregator -f
 
-# 9. Stop services
 docker-compose down
 ```
 
 ### Manual Restart Test (Persistence Verification)
 
 ```bash
-# Terminal 1: Start aggregator
 docker-compose up
 
-# Terminal 2: Send events
 cargo run --release --bin publisher -- --total 100 --dup-ratio 0.2
 
-# Terminal 2: Check stats BEFORE restart
 curl http://localhost:8080/stats | jq '.received, .unique_processed, .duplicate_dropped'
-# Output: 100, 80, 20
 
-# Terminal 1: Stop aggregator (Ctrl+C)
-# Terminal 1: Start again
 docker-compose up
 
-# Terminal 2: Check stats AFTER restart (should be same!)
 curl http://localhost:8080/stats | jq '.received, .unique_processed, .duplicate_dropped'
-# Output: 100, 80, 20 (PERSISTENCE WORKS)
 ```
 
 ---
@@ -291,14 +274,13 @@ curl http://localhost:8080/stats | jq '.received, .unique_processed, .duplicate_
 
 **Implementation:**
 ```yaml
-# docker-compose.yml
 volumes:
-  uts-data:  # Named volume, persists on host
+  uts-data:
 
 services:
   aggregator:
     volumes:
-      - uts-data:/app/data  # SQLite database location
+      - uts-data:/app/data
 ```
 
 **Implication:**
@@ -409,25 +391,23 @@ Publisher:
 ```
 uts-aggregator/
 ├── src/
-│   ├── main.rs              # Entry point (HTTP server)
-│   ├── aggregator.rs        # Core logic (queue + consumer)
-│   ├── models.rs            # Data structures
-│   ├── handlers.rs          # HTTP handlers
-│   ├── dedup.rs             # SQLite interface
-│   ├── tests.rs             # Unit tests (30+)
+│   ├── main.rs
+│   ├── aggregator.rs
+│   ├── models.rs
+│   ├── handlers.rs
+│   ├── dedup.rs
+│   ├── tests.rs
 │   └── bin/
-│       └── publisher.rs     # Publisher binary (test tool)
-├── Cargo.toml               # Dependencies
-├── Cargo.lock               # Lock file
-├── Dockerfile               # Docker image definition
-├── docker-compose.yml       # Multi-container setup
-├── README.md                # This file
-├── LAPORAN_KOMPREHENSIF.md  # Full report (Teori T1-T8 + Implementasi)
-├── UNIT_TESTS_GUIDE.md      # Test documentation
+│       └── publisher.rs
+├── Cargo.toml
+├── Cargo.lock
+├── Dockerfile
+├── docker-compose.yml
+├── README.md
 ├── data/
-│   └── dedup.db             # SQLite database (created at runtime)
+│   └── dedup.db
 └── target/
-    └── release/             # Compiled binaries
+    └── release/
 ```
 
 ---
@@ -443,9 +423,9 @@ cargo test
 ### Run Specific Test Category
 
 ```bash
-cargo test test_dedup       # Deduplication tests
-cargo test test_validation  # Schema validation
-cargo test test_stats       # Stats API tests
+cargo test test_dedup
+cargo test test_validation
+cargo test test_stats
 ```
 
 ### Run with Verbose Output
