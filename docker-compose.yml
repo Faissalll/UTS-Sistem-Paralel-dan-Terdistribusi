@@ -1,0 +1,36 @@
+networks:
+  aggregator-net:
+    driver: bridge
+
+volumes:
+  dedup-data:
+
+services:
+  # =========================
+  # AGGREGATOR
+  # =========================
+  aggregator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: uts-aggregator
+    ports:
+      - "8080:8080"
+    volumes:
+      - dedup-data:/app/data
+    networks:
+      - aggregator-net
+    environment:
+      - RUST_LOG=info
+      - PORT=8080
+      - DEDUP_DB_PATH=/app/data/dedup.db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # =========================
+  # PUBLISHER
+  # =========================

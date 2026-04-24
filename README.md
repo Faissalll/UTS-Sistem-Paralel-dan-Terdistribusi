@@ -11,12 +11,12 @@
 ## DAFTAR ISI
 
 1. [Ringkasan Eksekutif](#ringkasan-eksekutif)
-2. [Bagian A: Teori (T1-T8)](#bagian-a-teori-t1-t8)
-3. [Bagian B: Implementasi](#bagian-b-implementasi)
-4. [Bagian C: Keputusan Desain](#bagian-c-keputusan-desain)
-5. [Bagian D: Analisis Performa](#bagian-d-analisis-performa)
-6. [Bagian E: Unit Tests](#bagian-e-unit-tests)
-7. [Quick Start](#quick-start)
+2. [Teori (T1-T8)](#teori-t1-t8)
+3. [Quick Start](#quick-start)
+4. [Unit Tests](#unit-tests)
+5. [Performance Metrics](#performance-metrics)
+6. [API Endpoints](#api-endpoints)
+7. [Asumsi Desain](#asumsi-desain)
 8. [Referensi](#referensi)
 
 ---
@@ -34,19 +34,7 @@ Sistem ini mengimplementasikan **Pub-Sub Log Aggregator** yang menerima event da
 
 ---
 
-# BAGIAN A: TEORI (T1-T8)
-
-## Stack Teknologi
-
-| Komponen | Library | Keterangan |
-|----------|---------|-----------|
-| **Web framework** | Axum 0.7 | Modern, async, type-safe HTTP |
-| **Async runtime** | Tokio | Concurrent, non-blocking I/O |
-| **Dedup store** | SQLite (embedded) | Persistent ACID guarantees |
-| **Serialisasi** | serde + serde_json | Type-safe JSON |
-| **Logging** | tracing | Structured, async-compatible |
-| **Build** | Cargo | Rust package manager |
-| **Deployment** | Docker | Multi-stage build, non-root user |
+# TEORI (T1-T8)
 
 ## Quick Start
 
@@ -386,33 +374,7 @@ Publisher:
 
 ---
 
-## 📁 Struktur Project
-
-```
-uts-aggregator/
-├── src/
-│   ├── main.rs
-│   ├── aggregator.rs
-│   ├── models.rs
-│   ├── handlers.rs
-│   ├── dedup.rs
-│   ├── tests.rs
-│   └── bin/
-│       └── publisher.rs
-├── Cargo.toml
-├── Cargo.lock
-├── Dockerfile
-├── docker-compose.yml
-├── README.md
-├── data/
-│   └── dedup.db
-└── target/
-    └── release/
-```
-
----
-
-## 🧪 Unit Tests
+## Unit Tests
 
 ### Run All Tests
 
@@ -426,12 +388,6 @@ cargo test
 cargo test test_dedup
 cargo test test_validation
 cargo test test_stats
-```
-
-### Run with Verbose Output
-
-```bash
-cargo test -- --nocapture
 ```
 
 ### Test Coverage (30+ tests)
@@ -448,11 +404,9 @@ cargo test -- --nocapture
 - Duplicate rates (3 tests)
 - Plus 5 more categories...
 
-See **[UNIT_TESTS_GUIDE.md](./UNIT_TESTS_GUIDE.md)** for detailed documentation.
-
 ---
 
-## 📊 Performance Metrics
+## Performance Metrics
 
 ### Baseline (5000 events, 20% duplicate)
 
@@ -477,7 +431,7 @@ Dedup DB size:  ~1.5 MB
 
 ---
 
-## 🐳 Environment Variables
+## Environment Variables
 
 | Variable | Default | Description |
 |----------|---------|-----------|
